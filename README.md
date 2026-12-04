@@ -1,50 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Facebook Lead Finder
 
-## Phân loại lead bằng AI
+## Facebook Lead Finder đa ngành
 
-Dự án có thể dùng Ollama, OpenAI hoặc một API tương thích OpenAI để thay thế bộ lọc từ khóa.
+Ứng dụng dùng Industry Profile Registry và một AI Core/provider chung. Các profile hiện có: `RENTAL` (tìm phòng trọ), `WEDDING` (dịch vụ cưới hỏi) và `REAL_ESTATE` (bất động sản); chọn ngành hoạt động trong **Cấu hình**. Nhóm, bài viết, phân loại, thống kê và lịch sử đồng bộ được lọc theo ngành đang chọn. Bài gốc/dữ liệu thực được lưu JSON (`data/groups.json`, `data/posts.json`, `data/settings.json`, `data/sync-runs.json`); không seed dữ liệu mẫu lên Dashboard.
 
-1. Sao chép `.env.example` thành `.env.local`.
-2. Chọn provider bằng `AI_PROVIDER=ollama`, `AI_PROVIDER=openai` hoặc `AI_PROVIDER=custom`.
-3. Với Ollama, chạy Ollama và đặt model:
+### Cấu hình AI và SocialAPIs
+
+1. Sao chép `.env.example` thành `.env.local` và cấu hình `SOCIALAPIS_API_KEY`.
+2. Mặc định dùng Ollama. Khởi động Ollama và tải model:
 
 ```bash
 ollama pull qwen2.5:7b
 ```
 
-Mặc định ứng dụng dùng Ollama tại `http://127.0.0.1:11434`. Chỉ bài có `isLead=true` và độ tin cậy từ `0.6` trở lên mới được lưu.
+3. Vào **Cấu hình** để chọn Industry Profile, sau đó vào **Leads & bài viết** chạy kiểm thử AI cho provider/ngành hiện tại. Chỉ khi kiểm thử hợp lệ, API mới gọi SocialAPIs.
+4. Chạy `pnpm dev`, sau đó mở `http://localhost:3000`.
 
-## Getting Started
+AI ưu tiên ý định tìm kiếm thực sự, không yêu cầu bài viết phải nêu đủ ngân sách/khu vực/thời gian/liên hệ. Mỗi Industry Profile khai báo ví dụ phân loại và schema extraction có kiểu `STRING`/`ARRAY`. Ollama xử lý theo batch 5 bài, tối đa 2 request đồng thời trên process, timeout 120 giây mỗi request; lỗi từng bài được retry riêng. Bài gốc vẫn được lưu nếu phân loại thất bại; lỗi và thời gian xử lý được ghi trong lịch sử đồng bộ.
 
-First, run the development server:
+Kết quả gồm `POTENTIAL_LEAD`, `NOT_RELEVANT` hoặc `UNCERTAIN`, lý do và điểm 0–100. Chỉ `POTENTIAL_LEAD` đạt ngưỡng profile (RENTAL hiện là 70) được tính vào danh sách Lead. Thiếu thông tin không tự động làm giảm điểm nếu ý định tìm kiếm đã rõ.
+
+Có thể chọn `AI_PROVIDER=ollama`, `openai` hoặc `custom`; cấu hình mẫu cho provider nằm trong `.env.example`. Nếu thay đổi provider/model/ngành, cần chạy lại bộ kiểm thử AI trước khi đồng bộ.
+
+### Kiểm thử AI
+
+Kiểm thử fixture RENTAL dùng provider giả lập, không yêu cầu Ollama hoặc SocialAPIs; bao gồm 12 trường hợp đơn lẻ/batch, kiểm tra giới hạn đồng thời, retry lỗi riêng, schema và timeout Ollama:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm exec tsc --noEmit false --outDir .rental-tests-build --rootDir . --module commonjs --moduleResolution node --target ES2020 --esModuleInterop --skipLibCheck --types node --jsx react-jsx tests/rental-classification.test.ts
+node --test .rental-tests-build/tests/rental-classification.test.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Chạy ứng dụng
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm install
+pnpm dev
+```

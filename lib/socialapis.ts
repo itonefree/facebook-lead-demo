@@ -19,12 +19,27 @@ type SocialApiResponse = {
       details?: {
         post_id?: string;
         post_link?: string;
+        created_time?: string;
+        createdAt?: string;
       };
       values?: {
         text?: string;
+        created_time?: string;
+        createdAt?: string;
       };
     }>;
   };
+  posts?: Array<{
+    id?: string;
+    post_id?: string;
+    postId?: string;
+    post_link?: string;
+    postUrl?: string;
+    text?: string;
+    content?: string;
+    created_time?: string;
+    createdAt?: string;
+  }>;
   message?: string;
   meta?: {
     statusCode?: number;
@@ -56,7 +71,14 @@ export async function fetchFacebookGroupPosts(
     cache: "no-store",
   });
 
-  const raw: unknown = await response.json();
+  let raw: unknown;
+  try {
+    raw = await response.json();
+  } catch {
+    throw new Error(
+      `SocialAPIs HTTP ${response.status}: phản hồi không phải JSON hợp lệ`,
+    );
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -64,17 +86,82 @@ export async function fetchFacebookGroupPosts(
     );
   }
 
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("SocialAPIs trả về dữ liệu không đúng định dạng");
+  }
+
   const result = raw as SocialApiResponse;
+  const nestedPosts = result.data?.posts;
+  const topPosts = result.posts;
 
-  const sourcePosts = result.data?.posts ?? [];
+  if (nestedPosts !== undefined && !Array.isArray(nestedPosts)) {
+    throw new Error("SocialAPIs: trường data.posts không phải danh sách bài viết");
+  }
+  if (topPosts !== undefined && !Array.isArray(topPosts)) {
+    throw new Error("SocialAPIs: trường posts không phải danh sách bài viết");
+  }
 
-  const posts: SocialApiPost[] = sourcePosts
-    .filter((post) => post.details?.post_id)
-    .map((post) => ({
-      id: post.details!.post_id!,
-      postUrl: post.details?.post_link ?? "",
-      content: post.values?.text ?? "",
-    }));
+  const posts: SocialApiPost[] = [];
+
+  if (Array.isArray(nestedPosts)) {
+    if (nestedPosts.length > 0) {
+      const hasUsablePostShape = nestedPosts.some(
+        (post) => typeof post.details?.post_id === "string" &&
+          post.details.post_id.trim().length > 0,
+      );
+      if (!hasUsablePostShape) {
+        throw new Error(
+          "SocialAPIs HTTP 200 nhưng data.posts không chứa bài viết hợp lệ",
+        );
+      }
+    }
+    for (const post of nestedPosts) {
+      const id = post.details?.post_id?.trim();
+      if (!id) {
+        continue;
+      }
+      const createdAt =
+        post.details?.created_time ||
+        post.details?.createdAt ||
+        post.values?.created_time ||
+        post.values?.createdAt ||
+        undefined;
+      posts.push({
+        id,
+        postUrl: post.details?.post_link?.trim() || "",
+        content: post.values?.text ?? "",
+        ...(createdAt ? { createdAt } : {}),
+      });
+    }
+  } else if (Array.isArray(topPosts)) {
+    if (
+      topPosts.length > 0 &&
+      !topPosts.some((post) =>
+        Boolean(post.id || post.post_id || post.postId),
+      )
+    ) {
+      throw new Error(
+        "SocialAPIs HTTP 200 nhưng posts không chứa bài viết hợp lệ",
+      );
+    }
+    for (const post of topPosts) {
+      const id = (post.id || post.post_id || post.postId)?.trim();
+      if (!id) {
+        continue;
+      }
+      const createdAt = post.created_time || post.createdAt || undefined;
+      posts.push({
+        id,
+        postUrl: (post.post_link || post.postUrl || "").trim(),
+        content: post.text || post.content || "",
+        ...(createdAt ? { createdAt } : {}),
+      });
+    }
+  } else {
+    throw new Error(
+      "SocialAPIs HTTP 200 nhưng không tìm thấy danh sách bài viết hợp lệ",
+    );
+  }
 
   return {
     posts,

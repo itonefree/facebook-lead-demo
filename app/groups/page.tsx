@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AppNav from "@/components/app-nav";
 
 type FacebookGroup = {
   id: string;
   name: string;
   url: string;
   status: "ACTIVE" | "INACTIVE";
-  createdAt: string;
+  createdAt?: string;
 };
 
 export default function GroupsPage() {
@@ -158,16 +159,45 @@ export default function GroupsPage() {
     }
   }
 
+  async function handleToggleStatus(group: FacebookGroup) {
+    setMessage("");
+    setError("");
+    try {
+      const response = await fetch("/api/groups", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: group.id,
+          status: group.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Không thể cập nhật trạng thái nhóm");
+      }
+      setMessage(result.message);
+      await loadGroups();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Không thể cập nhật trạng thái nhóm",
+      );
+    }
+  }
+
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <>
+      <AppNav />
+      <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900">
+       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <p className="text-sm font-medium text-emerald-600">
             FACEBOOK LEAD FINDER
           </p>
           <h1 className="mt-1 text-3xl font-bold">Quản lý nhóm Facebook</h1>
           <p className="mt-2 text-sm text-slate-500">
-            Thêm các nhóm Facebook công khai để hệ thống theo dõi bài viết.
+            Thêm các nhóm phù hợp với ngành đang hoạt động và quản lý trạng thái đồng bộ.
           </p>
         </div>
 
@@ -180,7 +210,7 @@ export default function GroupsPage() {
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Ví dụ: Hội cưới hỏi TP.HCM"
+                placeholder="Ví dụ: Hội tìm phòng trọ TP.HCM"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
               />
             </div>
@@ -205,6 +235,10 @@ export default function GroupsPage() {
               {saving ? "Đang lưu..." : "Thêm nhóm"}
             </button>
           </form>
+
+          <p className="mt-3 text-xs text-slate-500">
+            Bài đăng cho thuê hoặc quảng cáo môi giới sẽ không được tính là Lead.
+          </p>
 
           {message && (
             <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
@@ -284,25 +318,37 @@ export default function GroupsPage() {
                       {group.url}
                     </a>
 
-                    <p className="mt-1 text-xs text-slate-400">
-                      Đã thêm:{" "}
-                      {new Date(group.createdAt).toLocaleString("vi-VN")}
-                    </p>
+                    {group.createdAt && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        Đã thêm:{" "}
+                        {new Date(group.createdAt).toLocaleString("vi-VN")}
+                      </p>
+                    )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteGroup(group)}
-                    className="self-start rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 sm:self-center"
-                  >
-                    Xóa nhóm
-                  </button>
+                  <div className="flex flex-wrap gap-2 self-start sm:self-center">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleStatus(group)}
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                    >
+                      {group.status === "ACTIVE" ? "Tạm tắt" : "Kích hoạt"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteGroup(group)}
+                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Xóa nhóm
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </section>
-      </div>
-    </main>
+       </div>
+      </main>
+    </>
   );
 }

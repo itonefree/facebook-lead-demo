@@ -1,0 +1,63 @@
+[
+  {
+    "id": "788613616010932-1796401175592",
+    "groupId": "788613616010932",
+    "groupName": "PHÒNG TRỌ QUẬN 12 (Giá Rẻ)",
+    "industryCode": "RENTAL",
+    "status": "SUCCESS",
+    "startedAt": "2026-12-04T16:17:06.893Z",
+    "finishedAt": "2026-12-04T16:19:35.592Z",
+    "fetchedCount": 5,
+    "classifiedCount": 5,
+    "leadCount": 2,
+    "savedCount": 5,
+    "aiBatchCount": 1,
+    "aiRequestCount": 5,
+    "classificationDurationMs": 141858
+  },
+  {
+    "id": "788613616010932-1796400976076",
+    "groupId": "788613616010932",
+    "groupName": "PHÒNG TRỌ QUẬN 12 (Giá Rẻ)",
+    "industryCode": "RENTAL",
+    "status": "SUCCESS",
+    "startedAt": "2026-12-04T16:13:31.479Z",
+    "finishedAt": "2026-12-04T16:16:16.076Z",
+    "fetchedCount": 5,
+    "classifiedCount": 5,
+    "leadCount": 4,
+    "savedCount": 5,
+    "aiBatchCount": 1,
+    "aiRequestCount": 5,
+    "classificationDurationMs": 160358
+  },
+  {
+    "id": "788613616010932-1796400798745",
+    "groupId": "788613616010932",
+    "groupName": "PHÒNG TRỌ QUẬN 12 (Giá Rẻ)",
+    "industryCode": "RENTAL",
+    "status": "ERROR",
+    "startedAt": "2026-12-04T16:13:17.408Z",
+    "finishedAt": "2026-12-04T16:13:18.745Z",
+    "fetchedCount": 0,
+    "classifiedCount": 0,
+    "leadCount": 0,
+    "savedCount": 0,
+    "aiBatchCount": 0,
+    "aiRequestCount": 0,
+    "classificationDurationMs": 0,
+    "error": "SocialAPIs HTTP 422: {\"success\":false,\"error_code\":\"INVALID_INPUT_TYPE\",\"detail\":[{\"loc\":[\"query\",\"limit\"],\"msg\":\"ensure this value is less than or equal to 9\",\"type\":\"value_error.number.not_le\",\"ctx\":{\"limit_value\":9}}],\"message\":\"Request rejected: a parameter value isn't accepted. No credits were charged.\",\"meta\":{\"statusCode\":422,\"duration\":40,\"creditsCharged\":0,\"creditsRemaining\":181,\"freeEndpoint\":false}}"
+  },
+  {
+    "id": "788613616010932-1796381799101",
+    "groupId": "788613616010932",
+    "groupName": "PHÒNG TRỌ QUẬN 12 (Giá Rẻ)",
+    "status": "SUCCESS",
+    "startedAt": "2026-12-04T10:53:43.485Z",
+    "finishedAt": "2026-12-04T10:56:39.101Z",
+    "fetchedCount": 5,
+    "classifiedCount": 5,
+    "leadCount": 0,
+    "savedCount": 5
+  }
+]

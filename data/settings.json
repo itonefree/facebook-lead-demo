@@ -1,0 +1,10 @@
+{
+  "activeIndustryCode": "RENTAL",
+  "aiValidation": {
+    "providerIdentity": "ollama:http://127.0.0.1:11434:qwen2.5:3b:rental-v7",
+    "industryCode": "RENTAL",
+    "passedAt": "2026-12-04T16:13:06.650Z",
+    "passed": true,
+    "summary": "12/12 bài kiểm thử RENTAL đạt"
+  }
+}
