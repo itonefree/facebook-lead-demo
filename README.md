@@ -1,5 +1,19 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Phân loại lead bằng AI
+
+Dự án có thể dùng Ollama, OpenAI hoặc một API tương thích OpenAI để thay thế bộ lọc từ khóa.
+
+1. Sao chép `.env.example` thành `.env.local`.
+2. Chọn provider bằng `AI_PROVIDER=ollama`, `AI_PROVIDER=openai` hoặc `AI_PROVIDER=custom`.
+3. Với Ollama, chạy Ollama và đặt model:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Mặc định ứng dụng dùng Ollama tại `http://127.0.0.1:11434`. Chỉ bài có `isLead=true` và độ tin cậy từ `0.6` trở lên mới được lưu.
+
 ## Getting Started
 
 First, run the development server:

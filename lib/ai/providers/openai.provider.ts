@@ -1,0 +1,53 @@
+import type { AIProvider, LeadClassification } from "../ai.types";
+import { buildPrompt, parseClassification } from "./ollama.provider";
+
+export class OpenAIProvider implements AIProvider {
+  readonly name = "openai" as const;
+
+  constructor(
+    private readonly apiKey = process.env.OPENAI_API_KEY || "",
+    private readonly model = process.env.OPENAI_MODEL || "gpt-4o-mini",
+  ) {}
+
+  async classifyLead(content: string): Promise<LeadClassification> {
+    if (!this.apiKey) {
+      throw new Error("Chưa cấu hình OPENAI_API_KEY");
+    }
+
+    const response = await fetch(
+      process.env.OPENAI_API_URL ||
+        "https://api.openai.com/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: this.model,
+          temperature: 0,
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "Bạn là bộ phân loại lead Facebook. Chỉ trả về JSON hợp lệ.",
+            },
+            { role: "user", content: buildPrompt(content) },
+          ],
+        }),
+        cache: "no-store",
+      },
+    );
+
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`OpenAI lỗi ${response.status}: ${detail.slice(0, 300)}`);
+    }
+
+    const result = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return parseClassification(result.choices?.[0]?.message?.content);
+  }
+}
